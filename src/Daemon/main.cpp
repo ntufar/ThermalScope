@@ -1,5 +1,7 @@
 #include "XPCListener.h"
 #include <iostream>
+#include <thread>
+#include <chrono>
 
 int main(int argc, char* argv[]) {
     // In a real launchd scenario, we just call xpc_main.
@@ -7,14 +9,23 @@ int main(int argc, char* argv[]) {
     
     std::cout << "ThermalScope Daemon Starting..." << std::endl;
     
-    // Create listener and start
-    // Note: xpc_main is a C function that takes a handler block.
-    // We can't easily wrap it in a class method without static glue, 
-    // but let's just call it here or use the helper.
-    
-    // Since XPCListener::start() calls xpc_main, we just use that.
-    XPCListener listener;
-    listener.start();
+    // Check for standalone mode
+    bool standalone = false;
+    if (argc > 1 && std::string(argv[1]) == "--standalone") {
+        standalone = true;
+    }
+
+    if (standalone) {
+        std::cout << "Running in standalone mode (No XPC)..." << std::endl;
+        while (true) {
+            // Keep alive
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+        }
+    } else {
+        // Create listener and start
+        XPCListener listener;
+        listener.start();
+    }
     
     return 0;
 }
